@@ -1,117 +1,46 @@
 # YouTube → Blog Post Converter
 
-Paste a YouTube URL, get a clean Markdown blog post. Built with Groq (free tier) + LLaMA 3.3 70B.
-
-![Python](https://img.shields.io/badge/Python-3.8+-blue) ![Groq](https://img.shields.io/badge/LLM-Groq%20%2F%20LLaMA%203.3-orange) ![License](https://img.shields.io/badge/License-MIT-green)
+Most good YouTube videos — lectures, talks, tutorials — contain genuinely useful knowledge that's locked behind a 2-hour watch time. This project unlocks that. Paste a YouTube URL, get a clean, structured blog post in seconds.
 
 ---
 
-## What it does
+## The Problem
 
-Extracts the transcript from any YouTube video and converts it into a structured blog post using an LLM — complete with an intro, section headers, and a key takeaways section. Output is saved as a `.md` file ready to publish.
+Video is a terrible format for reference material. You can't skim it, search it, or share a specific insight from it. But a huge amount of the best technical content — conference talks, university lectures, expert interviews — only exists as video. This tool bridges that gap.
 
-```
-YouTube URL → Transcript → LLM → Markdown Blog Post
-```
+## How It Works
 
-## Demo
+The pipeline has three stages.
 
-**Input:** https://www.youtube.com/watch?v=VMj-3S1tku0 (Karpathy — Neural Networks: Zero to Hero)
+**Transcript Extraction**
+YouTube auto-generates transcripts for most videos. The tool fetches this raw transcript — a stream of timestamped text — and cleans it into a single readable string, stripping timestamps and filler artifacts.
 
-**Output:**
-```markdown
-# Understanding Neural Network Training with Micrograd
+**Prompt Engineering**
+The transcript is passed to an LLM with a carefully designed prompt that instructs it to act as a technical writer. The prompt specifies structure (intro, sections, takeaways), tone (professional but conversational), and constraints (no filler phrases, no timestamps, Markdown output). The transcript is passed inside XML-style delimiters — a best practice for separating instructions from data in LLM prompts.
 
-Neural networks are a crucial part of modern deep learning...
+**Blog Post Generation**
+The LLM returns a fully structured Markdown blog post with a title, section headers, and a key takeaways section. The output is saved as a `.md` file ready to publish anywhere — Ghost, Notion, Substack, or a personal site.
 
-## What is Micrograd?
-...
+## What I Learned
 
-## Key Takeaways
-- Micrograd is a scalar-valued autograd engine...
-```
-
----
-
-## Setup
-
-**1. Clone the repo**
-```bash
-git clone https://github.com/YOUR_USERNAME/youtube-to-blog
-cd youtube-to-blog
-```
-
-**2. Create a virtual environment**
-```bash
-python -m venv .venv
-
-# Windows
-.venv\Scripts\activate
-
-# Mac/Linux
-source .venv/bin/activate
-```
-
-**3. Install dependencies**
-```bash
-pip install youtube-transcript-api groq
-```
-
-**4. Get a free Groq API key**
-
-Sign up at [console.groq.com](https://console.groq.com) — no credit card required.
-
-**5. Run the notebook**
-
-Open `youtube_to_blog.ipynb` in Jupyter or VS Code. When prompted, paste your Groq API key. Or set it as an environment variable to skip the prompt:
-
-```bash
-# Windows
-set GROQ_API_KEY=your_key_here
-
-# Mac/Linux
-export GROQ_API_KEY=your_key_here
-```
-
----
-
-## Usage
-
-Run all cells in order. To convert a different video, change the URL in the last cell:
-
-```python
-result = youtube_to_blog("https://www.youtube.com/watch?v=YOUR_VIDEO_ID")
-```
-
-Output is saved to `output/<blog-title-slug>.md`.
-
----
-
-## Limitations
-
-- Transcripts must be available on the video (auto-generated or manual). Music videos, some non-English videos, and private videos won't work.
-- Currently truncates transcripts to ~15k characters due to Groq free tier limits. For longer videos, only the first portion is summarized.
-
-## Roadmap
-
-- [ ] Chunk long transcripts and summarize each section (map-reduce)
-- [ ] Streamlit UI for non-technical users
-- [ ] Tone selector — `technical`, `beginner-friendly`, `newsletter`
-- [ ] Auto-generate SEO metadata (title tag, description, tags)
-- [ ] One-click publish to Ghost or Notion
-
----
+- How to design prompts that produce consistent, structured output rather than freeform text
+- The difference between system prompts (persona and behavior) and user prompts (task and data) in chat-based LLM APIs
+- Why input delimiting matters when mixing instructions and large data payloads in a single prompt
+- Practical constraints of free-tier LLM APIs — context window limits, rate limits, and how to work around them
+- The map-reduce summarization pattern for handling documents longer than a model's context window
 
 ## Tech Stack
 
-| Component | Tool |
-|---|---|
-| Transcript extraction | `youtube-transcript-api` |
-| LLM | LLaMA 3.3 70B via Groq |
-| Output format | Markdown |
+- Transcript extraction via `youtube-transcript-api`
+- LLaMA 3.3 70B served via Groq (free tier)
+- Output in Markdown
+
+## What's Next
+
+The current version truncates long transcripts to fit within API limits, which means it only captures part of a long video. The next version will implement map-reduce summarization — splitting the transcript into chunks, summarizing each independently, then synthesizing them into a final cohesive post. This is a standard pattern for handling long documents with LLMs.
+
+Beyond that: a simple web UI so anyone can use it without touching a notebook, and a tone selector so the same video can be converted into a technical deep-dive or a beginner-friendly explainer depending on the audience.
 
 ---
 
-## License
-
-MIT
+*Part of a series of projects I'm building while learning AI engineering.*
